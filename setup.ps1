@@ -12,6 +12,19 @@ function Done($m) { Write-Host "  OK  $m" -ForegroundColor Green }
 function Refresh-Path {
   $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 }
+function Sync-Main {
+  # Bring local main up to date even when untracked copies of merged files are in the way.
+  $keep = "setup.ps1", "RUN-SETUP.bat", "scripts/open-pr.sh"
+  New-Item -ItemType Directory -Force reports\keep\scripts | Out-Null
+  foreach ($k in $keep) { if (Test-Path $k) { Copy-Item $k "reports\keep\$k" -Force } }
+  git checkout main 2>$null | Out-Null
+  git fetch origin main 2>$null | Out-Null
+  foreach ($f in (git ls-tree -r --name-only origin/main)) {
+    if ((Test-Path -LiteralPath $f) -and -not (git ls-files -- $f)) { Remove-Item -LiteralPath $f -Force }
+  }
+  git merge --ff-only origin/main 2>$null | Out-Null
+  foreach ($k in $keep) { if (Test-Path "reports\keep\$k") { Copy-Item "reports\keep\$k" $k -Force } }
+}
 function Fail($m) { Write-Host "`n  STOPPED: $m" -ForegroundColor Red; Stop-Transcript | Out-Null; Read-Host "Press Enter to close"; exit 1 }
 
 # ---------------------------------------------------------------- 1
@@ -79,10 +92,11 @@ if ($issueCount -eq 0) { & $Bash scripts/create-issues.sh; if ($LASTEXITCODE -ne
 Done "issues #1-#10 exist"
 
 # ---------------------------------------------------------------- 7
-Step "7/8 One pull request per task"
+Step "7/8 One pull request per task (steps 1-9)"
 $branches = @{1="chore/project-setup";2="feat/task-api";3="test/unit-tests";4="feat/observability";5="feat/docker";
               6="feat/kubernetes";7="ci/pipeline";8="sec/codeql-dependabot";9="docs/readme";10="docs/report"}
-foreach ($i in 1..10) {
+Sync-Main
+foreach ($i in 1..9) {
   $br = $branches[$i]
   $state = gh pr list --head $br --state all --json state -q ".[0].state" 2>$null
   if ($state -eq "MERGED") { Done "step $i already merged"; continue }
@@ -93,7 +107,6 @@ foreach ($i in 1..10) {
     & $Bash scripts/open-pr.sh $i update
     if ($LASTEXITCODE -ne 0) { Fail "could not update PR for step $i" }
   }
-  if ($i -eq 10) { Done "PR for step 10 left OPEN for your classmate's review"; break }
   if ($i -ge 7) {
     Write-Host "  Waiting for CI on $br (the full pipeline takes about 10 minutes)..."
     Start-Sleep -Seconds 30
@@ -102,8 +115,7 @@ foreach ($i in 1..10) {
   }
   gh pr merge $br --squash --delete-branch
   if ($LASTEXITCODE -ne 0) { Fail "merge failed for $br" }
-  git checkout main 2>$null | Out-Null
-  git pull --ff-only origin main | Out-Null
+  Sync-Main
   Done "step $i merged"
 }
 
@@ -138,6 +150,12 @@ if ($ctx -match "docker-desktop") {
 } else {
   Write-Host "  Kubernetes is not enabled in Docker Desktop (Settings > Kubernetes > Enable). Re-run this script after enabling it." -ForegroundColor Yellow
 }
+
+Step "Step 10 PR: report + evidence (left open for your classmate's review)"
+Sync-Main
+$state10 = gh pr list --head docs/report --state all --json state -q ".[0].state" 2>$null
+if (-not $state10) { & $Bash scripts/open-pr.sh 10 } elseif ($state10 -eq "OPEN") { & $Bash scripts/open-pr.sh 10 update }
+Done "PR for step 10 is open: ask your classmate to review it, then merge it"
 
 Start-Process "http://localhost:8000/docs"
 Start-Process "http://localhost:3000/d/task-api"

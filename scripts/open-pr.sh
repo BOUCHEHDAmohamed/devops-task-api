@@ -22,7 +22,7 @@ case $STEP in
       FILES=".github/workflows/codeql.yml .github/dependabot.yml SECURITY.md";;
   9)  BR=docs/readme;           MSG="docs: README, guide and peer review notes"
       FILES="README.md setup.ps1 RUN-SETUP.bat docs/GUIDE.md docs/PEER_REVIEW.md scripts/create-issues.sh scripts/open-pr.sh";;
-  10) BR=docs/report;           MSG="docs: final report and evidence"; FILES="docs/REPORT.md docs/evidence";;
+  10) BR=docs/report;           MSG="docs: final report and evidence"; FILES="docs/REPORT.md docs/evidence setup.ps1 scripts/open-pr.sh";;
   *)  echo "unknown step $STEP"; exit 1;;
 esac
 
