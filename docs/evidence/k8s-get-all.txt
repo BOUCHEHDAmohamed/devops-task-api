@@ -1,0 +1,24 @@
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/jaeger-6659c946d9-fcvpt     1/1     Running   0          66m
+pod/prometheus-96f6c6dc-t8h68   1/1     Running   0          66m
+pod/task-api-5fc68cbd99-629qp   1/1     Running   0          65s
+pod/task-api-5fc68cbd99-h229k   1/1     Running   0          57s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)              AGE
+service/jaeger       ClusterIP   10.97.143.246   <none>        16686/TCP,4318/TCP   66m
+service/prometheus   ClusterIP   10.109.50.35    <none>        9090/TCP             66m
+service/task-api     NodePort    10.100.145.9    <none>        80:30080/TCP         66m
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/jaeger       1/1     1            1           66m
+deployment.apps/prometheus   1/1     1            1           66m
+deployment.apps/task-api     2/2     2            2           66m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/jaeger-6659c946d9     1         1         1       66m
+replicaset.apps/prometheus-96f6c6dc   1         1         1       66m
+replicaset.apps/task-api-5fc68cbd99   2         2         2       65s
+replicaset.apps/task-api-98f6fb5f4    0         0         0       66m
+
+NAME                                           REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/task-api   Deployment/task-api   cpu: <unknown>/70%   2         5         2          66m
