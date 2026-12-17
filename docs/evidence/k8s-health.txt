@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 15:30:10 GMT
+server: uvicorn
+content-length: 33
+content-type: application/json
+x-content-type-options: nosniff
+cross-origin-resource-policy: same-origin
+
+{"status":"ok","version":"1.0.0"}

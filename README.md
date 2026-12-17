@@ -11,7 +11,7 @@ code → tests → container → CI/CD → security scans → Kubernetes → obs
 | Area | Tools |
 |---|---|
 | Backend | Python 3.12, FastAPI (`app/main.py`, under 150 lines) |
-| Tests | pytest (12 tests) |
+| Tests | pytest (13 tests) |
 | Container | Docker (multi-stage, non-root), Docker Compose |
 | CI/CD | GitHub Actions |
 | Registry | GitHub Container Registry (ghcr.io) |

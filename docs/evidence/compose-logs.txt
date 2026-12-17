@@ -1,30 +1,40 @@
-﻿api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/38 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:08.577535+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "b76f9dd1afaaddbdee076670aa603b85", "method": "PUT", "path": "/tasks/38", "status": 200, "duration_ms": 2.66}
-api-1  | INFO:     172.18.0.1:50796 - "PUT /tasks/38 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:08.582113+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "6254315a3356931df09b9185c8206f84", "task_id": 9999}
-api-1  | {"ts": "2026-12-17T14:23:08.582860+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "6254315a3356931df09b9185c8206f84", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 1.51}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
-api-1  | {"ts": "2026-12-17T14:23:08.795258+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "dd52b0e54cd0e34b45dbdc1dc648e92e", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 2.92}
-api-1  | INFO:     172.18.0.1:50796 - "POST /tasks HTTP/1.1" 201 Created
-api-1  | {"ts": "2026-12-17T14:23:08.799832+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "b87ac5a8f78aa93d6a7a911e16117b2a", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 1.2}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:08.804846+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "1817d217b1475fecc3e04c8221f5b4a1", "method": "GET", "path": "/tasks/39", "status": 200, "duration_ms": 0.93}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/39 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:08.810991+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "47dc085bbf51bfb8c8f3e5296097334e", "method": "PUT", "path": "/tasks/39", "status": 200, "duration_ms": 2.48}
-api-1  | INFO:     172.18.0.1:50796 - "PUT /tasks/39 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:08.815095+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "726782c457719b9c949d50060c1dd79c", "task_id": 9999}
-api-1  | {"ts": "2026-12-17T14:23:08.815706+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "726782c457719b9c949d50060c1dd79c", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 1.3}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
-api-1  | {"ts": "2026-12-17T14:23:08.820515+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "fb94bcdecef1ca0eab0e87d31ba4fcb5", "method": "DELETE", "path": "/tasks/39", "status": 204, "duration_ms": 1.14}
-api-1  | INFO:     172.18.0.1:50796 - "DELETE /tasks/39 HTTP/1.1" 204 No Content
-api-1  | {"ts": "2026-12-17T14:23:09.046612+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "a0ebe9e08c700e2feafd6845374e56ca", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 3.57}
-api-1  | INFO:     172.18.0.1:50796 - "POST /tasks HTTP/1.1" 201 Created
-api-1  | {"ts": "2026-12-17T14:23:09.050326+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "779d7464419650d4c81eef36c020b88f", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.86}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:09.054551+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "b47bf83f35d78336a552cc982588c422", "method": "GET", "path": "/tasks/40", "status": 200, "duration_ms": 1.01}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/40 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:09.060037+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "779fc21b19eccf6ebbc68e3e4a8dcfb8", "method": "PUT", "path": "/tasks/40", "status": 200, "duration_ms": 2.55}
-api-1  | INFO:     172.18.0.1:50796 - "PUT /tasks/40 HTTP/1.1" 200 OK
-api-1  | {"ts": "2026-12-17T14:23:09.064080+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "bb4bdc3f624ece71bf434e8ebb7b3579", "task_id": 9999}
-api-1  | {"ts": "2026-12-17T14:23:09.064754+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "bb4bdc3f624ece71bf434e8ebb7b3579", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 1.22}
-api-1  | INFO:     172.18.0.1:50796 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
+{"ts": "2026-12-17T15:29:42.310469+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "144a6f19555a786e789cd722bcd18ebe", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 2.04}
+INFO:     172.18.0.1:45964 - "POST /tasks HTTP/1.1" 201 Created
+{"ts": "2026-12-17T15:29:42.314905+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "5ba87fcf7d0deb19a6aad264bbfec134", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 1.12}
+INFO:     172.18.0.1:45964 - "GET /tasks HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.321422+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "e6a61d41ffcd111fc2195ebaa68f9dde", "method": "GET", "path": "/tasks/38", "status": 200, "duration_ms": 1.63}
+INFO:     172.18.0.1:45964 - "GET /tasks/38 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.328196+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "4e24d24a5e212e401155a7fea6edeb2e", "method": "PUT", "path": "/tasks/38", "status": 200, "duration_ms": 2.61}
+INFO:     172.18.0.1:45964 - "PUT /tasks/38 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.332563+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "ef68b1bc5b695ef7f28450ec27dbb6b3", "task_id": 9999}
+{"ts": "2026-12-17T15:29:42.333326+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "ef68b1bc5b695ef7f28450ec27dbb6b3", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 1.17}
+INFO:     172.18.0.1:45964 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
+{"ts": "2026-12-17T15:29:42.542600+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "c554682dfd8313c2230d4c0dcb411abf", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 1.91}
+INFO:     172.18.0.1:45964 - "POST /tasks HTTP/1.1" 201 Created
+{"ts": "2026-12-17T15:29:42.546113+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "502b4cf11d1b29799031d160c1e59f11", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.79}
+INFO:     172.18.0.1:45964 - "GET /tasks HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.550507+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "163dc6663cb49337dc3c0edf1bcf2f30", "method": "GET", "path": "/tasks/39", "status": 200, "duration_ms": 0.97}
+INFO:     172.18.0.1:45964 - "GET /tasks/39 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.555347+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "1f0cd26b9c76ebd39763d1b2f0d36824", "method": "PUT", "path": "/tasks/39", "status": 200, "duration_ms": 2.09}
+INFO:     172.18.0.1:45964 - "PUT /tasks/39 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.557968+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "88033f800769cb18ae6c7b938cb82885", "task_id": 9999}
+{"ts": "2026-12-17T15:29:42.558374+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "88033f800769cb18ae6c7b938cb82885", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 0.73}
+INFO:     172.18.0.1:45964 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
+{"ts": "2026-12-17T15:29:42.561422+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "12e3a8ccbbb32f61faffddb72acd8df6", "method": "DELETE", "path": "/tasks/39", "status": 204, "duration_ms": 0.59}
+INFO:     172.18.0.1:45964 - "DELETE /tasks/39 HTTP/1.1" 204 No Content
+{"ts": "2026-12-17T15:29:42.776488+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "afeabb01a5b00b63285bc6ed7d6d1680", "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 1.76}
+INFO:     172.18.0.1:45964 - "POST /tasks HTTP/1.1" 201 Created
+{"ts": "2026-12-17T15:29:42.779718+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "1392c0ea7e8ddb601f28478413f5f512", "method": "GET", "path": "/tasks", "status": 200, "duration_ms": 0.64}
+INFO:     172.18.0.1:45964 - "GET /tasks HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.784249+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "653f30279194e8e013d119998f5a3a86", "method": "GET", "path": "/tasks/40", "status": 200, "duration_ms": 0.89}
+INFO:     172.18.0.1:45964 - "GET /tasks/40 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.789112+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "d7e5ad9b1a5846f6b56cc8b181f7c14c", "method": "PUT", "path": "/tasks/40", "status": 200, "duration_ms": 2.15}
+INFO:     172.18.0.1:45964 - "PUT /tasks/40 HTTP/1.1" 200 OK
+{"ts": "2026-12-17T15:29:42.792342+00:00", "level": "WARNING", "service": "task-api", "msg": "task not found", "trace_id": "66681241774ee70d4fce3e8e6f71166f", "task_id": 9999}
+{"ts": "2026-12-17T15:29:42.794310+00:00", "level": "INFO", "service": "task-api", "msg": "request", "trace_id": "66681241774ee70d4fce3e8e6f71166f", "method": "GET", "path": "/tasks/9999", "status": 404, "duration_ms": 2.29}
+INFO:     172.18.0.1:45964 - "GET /tasks/9999 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.4:43860 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     172.18.0.4:43860 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     172.18.0.4:43860 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     172.18.0.4:43860 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     172.18.0.4:43860 - "GET /metrics HTTP/1.1" 200 OK
