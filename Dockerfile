@@ -16,7 +16,9 @@ ENV PATH="/opt/venv/bin:$PATH" \
     APP_VERSION=$APP_VERSION \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-RUN useradd --create-home --uid 10001 appuser
+# Patch OS packages (Trivy found fixable HIGH CVEs in the Debian base layer)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 appuser
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY app/ ./app/

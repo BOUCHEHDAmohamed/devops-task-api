@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 SERVICE_NAME = os.getenv("SERVICE_NAME", "task-api")
 VERSION = os.getenv("APP_VERSION", "1.0.0")
-
+HEADERS = {"X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"}
 
 # ---------- Logs: one JSON object per line, with the trace id attached ----------
 class JsonFormatter(logging.Formatter):
@@ -88,6 +88,7 @@ async def observe(request: Request, call_next):
     span_ctx = trace.get_current_span().get_span_context()
     if span_ctx.is_valid:
         response.headers["X-Trace-Id"] = format(span_ctx.trace_id, "032x")
+    response.headers.update(HEADERS)
     if path not in ("/metrics", "/health"):
         fields = {"method": request.method, "path": request.url.path,
                   "status": response.status_code, "duration_ms": round(elapsed * 1000, 2)}

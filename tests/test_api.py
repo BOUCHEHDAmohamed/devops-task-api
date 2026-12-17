@@ -83,3 +83,9 @@ def test_logs_are_structured_json():
     assert entry["msg"] == "hello"
     assert entry["path"] == "/tasks"
     assert entry["level"] == "INFO"
+
+
+def test_security_headers_present():
+    r = client.get("/health")
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["Cross-Origin-Resource-Policy"] == "same-origin"
