@@ -1,0 +1,188 @@
+name: CI/CD
+
+# Pipeline: lint + test -> SAST -> build image (+ Trivy scan) -> deploy to Kubernetes (kind)
+#           -> smoke test -> DAST (OWASP ZAP) -> push to GitHub Container Registry (main branch only)
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # upload SARIF results to the GitHub "Security" tab
+
+env:
+  IMAGE_NAME: task-api
+  LOCAL_TAG: task-api:ci
+
+jobs:
+  test:
+    name: Lint & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check app tests
+      - name: Check backend size (< 150 lines)
+        run: |
+          lines=$(wc -l < app/main.py)
+          echo "app/main.py has $lines lines"
+          test "$lines" -lt 150
+      - name: Unit tests
+        run: pytest -v --junitxml=reports/junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: reports/
+
+  sast:
+    name: SAST (Bandit + Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bandit scan
+        run: |
+          pip install "bandit[sarif]==1.9.4"
+          mkdir -p reports
+          bandit -r app -f sarif -o reports/bandit.sarif --exit-zero
+          bandit -r app -f txt -o reports/bandit.txt --exit-zero
+          bandit -r app -ll   # fail the build on medium/high findings
+      - name: Semgrep scan
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:latest \
+            semgrep scan --config p/python --config p/owasp-top-ten \
+            --sarif --output /src/reports/semgrep.sarif --error app
+      - name: Upload Bandit SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/bandit.sarif
+          category: bandit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sast-reports
+          path: reports/
+
+  build:
+    name: Build image & Trivy scan
+    needs: [test, sast]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.LOCAL_TAG }}
+          build-args: APP_VERSION=${{ github.sha }}
+      - name: Trivy vulnerability scan (image)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: ${{ env.LOCAL_TAG }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          output: trivy-report.txt
+      - name: Save image for the next jobs
+        run: docker save ${{ env.LOCAL_TAG }} -o image.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+
+  deploy-and-dast:
+    name: Deploy to kind + DAST (ZAP)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: devops
+      - name: Load image into kind
+        run: |
+          docker load -i image.tar
+          kind load docker-image ${{ env.LOCAL_TAG }} --name devops
+      - name: Deploy manifests
+        run: |
+          kubectl apply -k k8s/
+          kubectl -n task-api set image deployment/task-api task-api=${{ env.LOCAL_TAG }}
+          kubectl -n task-api rollout status deployment/task-api --timeout=180s
+          kubectl -n task-api get pods,svc
+      - name: Smoke test
+        run: |
+          kubectl -n task-api port-forward svc/task-api 8080:80 > /dev/null 2>&1 &
+          sleep 5
+          curl -fsS http://localhost:8080/health
+          curl -fsS -X POST http://localhost:8080/tasks -H 'Content-Type: application/json' \
+               -d '{"title":"smoke test"}'
+          curl -fsS http://localhost:8080/tasks
+          curl -fsS http://localhost:8080/metrics | grep http_requests_total
+      - name: DAST - OWASP ZAP API scan
+        run: |
+          curl -fsS http://localhost:8080/health || { kubectl -n task-api port-forward svc/task-api 8080:80 > /dev/null 2>&1 & sleep 5; }
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -t http://localhost:8080/openapi.json -f openapi \
+            -r zap-report.html -J zap-report.json -w zap-report.md -I
+      - name: Collect logs (evidence)
+        if: always()
+        run: kubectl -n task-api logs deployment/task-api --tail=50 > zap/app-logs.jsonl || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dast-report
+          path: zap/
+
+  push:
+    name: Push to GitHub Container Registry
+    needs: deploy-and-dast
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag and push
+        run: |
+          docker load -i image.tar
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          REPO=ghcr.io/$OWNER/${{ env.IMAGE_NAME }}
+          SHORT_SHA=${GITHUB_SHA::7}
+          docker tag ${{ env.LOCAL_TAG }} $REPO:$SHORT_SHA
+          docker tag ${{ env.LOCAL_TAG }} $REPO:latest
+          docker push $REPO:$SHORT_SHA
+          docker push $REPO:latest
+          echo "Pushed $REPO:$SHORT_SHA and $REPO:latest" >> $GITHUB_STEP_SUMMARY
